@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "og": "node scripts/og.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",

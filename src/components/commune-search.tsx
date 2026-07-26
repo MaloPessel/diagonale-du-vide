@@ -24,9 +24,18 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
   const [actif, setActif] = React.useState(-1)
   const [enCours, setEnCours] = React.useState(false)
   const conteneurRef = React.useRef<HTMLDivElement>(null)
+  const champRef = React.useRef<HTMLInputElement>(null)
   const requeteRef = React.useRef<AbortController | null>(null)
+  const delaiRef = React.useRef<number>(undefined)
+  const expireRef = React.useRef(false)
 
-  React.useEffect(() => () => requeteRef.current?.abort(), [])
+  React.useEffect(
+    () => () => {
+      requeteRef.current?.abort()
+      window.clearTimeout(delaiRef.current)
+    },
+    []
+  )
 
   function fermer() {
     setSuggestions([])
@@ -42,7 +51,11 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
   async function chercher() {
     const q = saisie.trim()
     fermer()
-    if (!q) return
+    if (!q) {
+      onStatut("Aucune commune saisie. Le service ne peut se prononcer sur le néant.", true)
+      champRef.current?.focus()
+      return
+    }
 
     const coords = lireCoordonnees(q)
     if (coords) {
@@ -52,29 +65,47 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
 
     // Une seule requête à la fois : la précédente est annulée
     requeteRef.current?.abort()
+    window.clearTimeout(delaiRef.current)
     const controleur = new AbortController()
     requeteRef.current = controleur
+    expireRef.current = false
+    // Sans délai maximal, une requête qui ne revient jamais laisse le guichet
+    // fermé : bouton désactivé et spinner perpétuel.
+    delaiRef.current = window.setTimeout(() => {
+      expireRef.current = true
+      controleur.abort()
+    }, 8000)
 
-    onStatut("Recherche de la commune…")
+    onStatut("Consultation du répertoire des communes…")
     setEnCours(true)
     try {
       const resultats = await chercherCommunes(q, controleur.signal)
       if (resultats.length === 0) {
-        onStatut("Commune introuvable. Vérifiez l'orthographe, ou cliquez sur la carte.", true)
+        onStatut(
+          "Commune introuvable au répertoire. Vérifiez l'orthographe, ou désignez un point sur la carte.",
+          true
+        )
       } else if (resultats.length === 1) {
         choisir(resultats[0])
       } else {
-        onStatut("Plusieurs communes trouvées, précisez :")
         setSuggestions(resultats)
         setActif(0)
       }
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return
-      onStatut(
-        "Recherche impossible (pas de connexion ?). Vous pouvez saisir des coordonnées ou cliquer sur la carte.",
-        true
-      )
+      if (err instanceof DOMException && err.name === "AbortError") {
+        if (!expireRef.current) return
+        onStatut(
+          "Le répertoire des communes ne répond pas. Réessayez, ou désignez un point sur la carte.",
+          true
+        )
+      } else {
+        onStatut(
+          "Le service ne parvient pas à joindre le répertoire des communes. Saisissez des coordonnées, ou désignez un point sur la carte.",
+          true
+        )
+      }
     } finally {
+      window.clearTimeout(delaiRef.current)
       if (requeteRef.current === controleur) setEnCours(false)
     }
   }
@@ -111,18 +142,24 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
     <div className="relative max-w-md" ref={conteneurRef}>
       <Field>
         <FieldLabel htmlFor="champ-ville">Commune ou coordonnées</FieldLabel>
-        <InputGroup className="h-10 bg-background">
+        <InputGroup className="h-11 bg-background">
           <InputGroupAddon>
             {enCours ? <Spinner /> : <SearchIcon aria-hidden="true" />}
           </InputGroupAddon>
           <InputGroupInput
             id="champ-ville"
+            ref={champRef}
+            type="text"
             role="combobox"
+            enterKeyHint="search"
             aria-expanded={suggestions.length > 0}
-            aria-controls="communes-listbox"
+            aria-controls={suggestions.length > 0 ? "communes-listbox" : undefined}
             aria-activedescendant={actif >= 0 ? `commune-option-${actif}` : undefined}
+            aria-describedby="aide-champ-ville"
             aria-autocomplete="list"
             autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="Guéret, Paris, Aurillac…"
             value={saisie}
             onChange={(e) => {
@@ -136,28 +173,33 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton
-              size="sm"
               variant="default"
               disabled={enCours}
               onClick={() => void chercher()}
-              className="px-3 font-semibold"
+              className="h-9 px-3.5 font-semibold"
             >
               Vérifier
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
-        <FieldDescription>
+        <FieldDescription id="aide-champ-ville">
           Les coordonnées sont acceptées, ex.&nbsp;:{" "}
           <span className="font-mono text-foreground/80">45.83, 1.26</span>
         </FieldDescription>
       </Field>
 
       {suggestions.length > 0 && (
+        <div className="absolute inset-x-0 top-full z-10 mt-1 border bg-popover shadow-md">
+          {/* La consigne vit dans la liste : posée sous le champ, la liste la
+              recouvrait exactement au moment où il fallait la lire. */}
+          <p className="border-b px-3 py-2 text-xs text-muted-foreground">
+            Plusieurs communes portent ce nom. Désignez la vôtre&nbsp;:
+          </p>
         <ul
           id="communes-listbox"
           role="listbox"
           aria-label="Communes correspondantes"
-          className="absolute inset-x-0 top-full z-10 mt-1 flex w-full flex-col border bg-popover py-1 shadow-md"
+          className="flex w-full flex-col py-1"
         >
           {suggestions.map((c, i) => (
             <li key={`${c.nom}-${c.contexte}`} role="presentation">
@@ -170,7 +212,7 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
                 onMouseEnter={() => setActif(i)}
                 onClick={() => choisir(c)}
                 className={cn(
-                  "flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm",
+                  "flex min-h-11 w-full items-baseline gap-2 px-3 py-2.5 text-left text-sm",
                   i === actif && "bg-accent text-accent-foreground"
                 )}
               >
@@ -180,6 +222,7 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
             </li>
           ))}
         </ul>
+        </div>
       )}
     </div>
   )

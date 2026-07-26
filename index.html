@@ -6,14 +6,77 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#000091" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10141d" media="(prefers-color-scheme: dark)" />
+
+    <title>Suis-je dans la diagonale du vide ?</title>
     <meta
       name="description"
       content="Le service (pas du tout) officiel de diagnostic de vacuité territoriale : découvrez si vous êtes dans la diagonale du vide."
     />
-    <title>Suis-je dans la diagonale du vide ?</title>
+
+    <!-- Le répertoire des communes est interrogé dès la première recherche -->
+    <link rel="preconnect" href="https://api-adresse.data.gouv.fr" crossorigin />
+
+    <!--
+      Aperçu de partage : la surface la plus vue du produit, puisque le site
+      s'attrape par un lien envoyé dans une conversation.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Diagonale du vide" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://diagonale-du-vide.fr/" />
+    <meta property="og:title" content="Suis-je dans la diagonale du vide ?" />
+    <meta
+      property="og:description"
+      content="Diagnostic de vacuité territoriale. Document délivré immédiatement, gratuitement, et sans aucune valeur."
+    />
+    <meta property="og:image" content="https://diagonale-du-vide.fr/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Tampon officiel « Diagnostic de vacuité » à côté d'une carte de France dont la diagonale du vide est hachurée."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Suis-je dans la diagonale du vide ?" />
+    <meta
+      name="twitter:description"
+      content="Diagnostic de vacuité territoriale. Document délivré immédiatement, gratuitement, et sans aucune valeur."
+    />
+    <meta name="twitter:image" content="https://diagonale-du-vide.fr/og.png" />
+
+    <!--
+      Le thème est posé avant le premier rendu : appliqué depuis React, il
+      arrivait après la première peinture et les visiteurs en thème sombre
+      prenaient un éclair blanc à chaque chargement.
+    -->
+    <script>
+      try {
+        var t = localStorage.getItem("theme")
+        var sombre =
+          t === "dark" ||
+          ((!t || t === "system") &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches)
+        if (sombre) document.documentElement.classList.add("dark")
+      } catch (e) {
+        /* stockage indisponible : thème clair, ce n'est pas dramatique */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 42rem; margin: 4rem auto; padding: 0 1.25rem; font-family: system-ui, sans-serif">
+        <h1 style="font-size: 1.5rem">Suis-je dans la diagonale du vide&nbsp;?</h1>
+        <p>
+          Ce service rend son diagnostic dans votre navigateur, et nécessite donc
+          JavaScript. Le guichet reste ouvert, mais il ne peut pas se prononcer
+          sans lui.
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

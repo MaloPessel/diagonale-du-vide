@@ -2,14 +2,43 @@ export type LatLng = [lat: number, lng: number]
 
 /* ---------- Données géographiques ---------- */
 
-// Contour simplifié de la France métropolitaine [lat, lng]
+// Contour simplifié de la France métropolitaine [lat, lng].
+// Le tracé longe la côte légèrement au large : les îles habitées (Ouessant,
+// Bréhat, Groix, Belle-Île, Yeu, Noirmoutier, Ré, Oléron, Porquerolles) doivent
+// tomber dedans, sans quoi le service déclare des Français hors de France.
 export const FRANCE: LatLng[] = [
-  [51.0, 2.5], [50.2, 1.55], [49.7, 0.2], [49.4, 0.1], [49.7, -1.3], [49.4, -1.8],
-  [48.6, -1.5], [48.7, -3.5], [48.4, -4.75], [47.8, -4.3], [47.3, -2.5], [46.2, -1.3],
-  [45.6, -1.1], [44.0, -1.3], [43.4, -1.8], [43.0, -0.5], [42.8, 0.5], [42.5, 2.0],
-  [42.4, 3.1], [43.3, 3.5], [43.3, 4.8], [43.1, 5.9], [43.5, 7.0], [43.8, 7.5],
-  [44.5, 6.9], [45.1, 6.7], [45.8, 6.8], [46.3, 6.2], [46.9, 6.9], [47.5, 7.5],
-  [48.6, 7.8], [49.0, 8.2], [49.2, 6.7], [49.5, 5.8], [50.15, 4.9], [50.3, 3.7],
+  // Frontière nord-est : mer du Nord, Belgique, Luxembourg, Allemagne
+  [51.09, 2.55], [50.78, 3.28], [50.5, 4.15], [50.15, 4.85], [49.79, 5.45],
+  [49.46, 5.82], [49.55, 6.37], [49.18, 6.75], [49.08, 7.45], [49.05, 8.23],
+  // Rhin, jusqu'à Bâle
+  [48.6, 7.8], [48.05, 7.55], [47.55, 7.6],
+  // Jura, décrochement autour de Genève, puis le Chablais au bord du Léman
+  [47.2, 6.95], [46.95, 6.45], [46.72, 6.1], [46.28, 5.98], [46.13, 6.08],
+  [46.15, 6.32], [46.33, 6.35], [46.42, 6.5], [46.44, 6.62], [46.4, 6.82],
+  // Alpes, du Léman à la Méditerranée
+  [46.2, 6.8], [45.98, 6.85], [45.95, 6.95], [45.78, 7.05], [45.45, 6.88],
+  [45.05, 6.65], [44.6, 6.98], [44.15, 7.7], [43.78, 7.55],
+  // Côte méditerranéenne, d'est en ouest
+  [43.42, 7.1], [43.2, 6.72], [42.92, 6.35], [42.95, 5.85], [43.1, 5.2],
+  [43.05, 4.6], [43.15, 3.9], [42.95, 3.3], [42.42, 3.18],
+  // Pyrénées, de la Méditerranée à l'Atlantique
+  [42.48, 2.05], [42.33, 1.72], [42.62, 1.45], [42.7, 0.3], [42.95, -0.75],
+  [43.3, -1.45], [43.4, -1.8],
+  // Façade atlantique, du Pays basque à la pointe de Bretagne
+  [43.75, -1.55], [44.7, -1.42], [45.6, -1.42], [46.32, -1.55], [46.68, -2.48],
+  [46.98, -2.6], [47.3, -2.6], [47.25, -3.3], [47.6, -3.6], [47.75, -4.55],
+  [48.15, -5.18], [48.62, -5.15],
+  // Côtes nord de la Bretagne et de la Normandie, jusqu'à Dunkerque
+  [48.86, -4.12], [48.95, -3.05], [48.75, -2.05], [48.88, -1.62], [49.3, -1.62],
+  [49.75, -1.98], [49.74, -1.25], [49.35, -0.9], [49.42, -0.2], [49.8, 0.07],
+  [49.95, 0.6], [50.2, 1.3], [50.72, 1.5], [50.95, 1.78],
+]
+
+// La Corse, territoire distinct : la diagonale ne traverse pas la mer.
+export const CORSE: LatLng[] = [
+  [43.02, 9.38], [42.98, 9.52], [42.62, 9.58], [42.28, 9.58], [41.85, 9.45],
+  [41.35, 9.3], [41.33, 8.92], [41.55, 8.72], [41.8, 8.5], [42.12, 8.48],
+  [42.35, 8.58], [42.6, 8.7], [42.83, 8.95], [42.95, 9.28],
 ]
 
 // Périmètre approximatif de la diagonale du vide [lat, lng]
@@ -52,7 +81,9 @@ export const MENTIONS_SPECIALES: MentionSpeciale[] = [
   { pos: VILLES.nantes, rayon: 15, texte: "Vous êtes à Nantes. Ni dans le vide, ni en Bretagne. Le service vous laisse gérer ce deuxième point." },
   { pos: VILLES.rennes, rayon: 12, texte: "Vous êtes à Rennes. La Bretagne a refusé d'être incluse dans la diagonale, comme dans à peu près tout le reste." },
   { pos: VILLES.nice, rayon: 15, texte: "Vous êtes à Nice. Le seul vide constaté ici est celui de votre compte en banque après la terrasse." },
-  { pos: [42.15, 9.05], rayon: 130, texte: "Vous êtes en Corse. La diagonale ne traverse pas la mer, mais l'île dispose de son propre concept de tranquillité, très bien défendu." },
+  { pos: [42.15, 9.05], rayon: 130, texte: "L'île relève d'un régime de vide autonome, que le service continental n'est pas habilité à commenter." },
+  { pos: [43.7384, 7.4246], rayon: 4, texte: "Vous êtes à Monaco. Techniquement hors du territoire, mais le service a renoncé à redessiner la carte pour deux kilomètres carrés." },
+  { pos: [48.46, -5.09], rayon: 12, texte: "Vous êtes à Ouessant. Le vide continental s'arrête à la côte ; le service reconnaît ici une forme de vide plus ancienne, et mieux ventée." },
   { pos: VILLES.gueret, rayon: 30, texte: "Vous êtes dans la Creuse : le cœur battant (doucement) de la diagonale. Respect." },
   { pos: VILLES.limoges, rayon: 15, texte: "Vous êtes à Limoges : dans le vide, certes, mais avec de la porcelaine. C'est le vide premium." },
   { pos: VILLES.clermont, rayon: 12, texte: "Vous êtes à Clermont-Ferrand : dans le vide sur le papier, mais Michelin veille sur vous." },
@@ -62,10 +93,13 @@ export const MENTIONS_SPECIALES: MentionSpeciale[] = [
 
 /* ---------- Projection équirectangulaire vers le SVG ---------- */
 
-export const VB = { w: 500, h: 520, pad: 18 }
+export const VB = { w: 500, h: 480, pad: 18 }
 
-const lats = FRANCE.map((p) => p[0])
-const lngs = FRANCE.map((p) => p[1])
+// Le cadre couvre le territoire entier, Corse comprise : une carte officielle
+// qui coupe la Corse n'est pas une carte officielle.
+const CADRE = [...FRANCE, ...CORSE]
+const lats = CADRE.map((p) => p[0])
+const lngs = CADRE.map((p) => p[1])
 const latMin = Math.min(...lats)
 const latMax = Math.max(...lats)
 const lngMin = Math.min(...lngs)
@@ -75,6 +109,9 @@ const scale = Math.min(
   (VB.w - 2 * VB.pad) / ((lngMax - lngMin) * cosMid),
   (VB.h - 2 * VB.pad) / (latMax - latMin)
 )
+
+// Emprise géographique du cadre, pour borner le curseur clavier de la carte
+export const CADRE_GEO = { latMin, latMax, lngMin, lngMax }
 
 export function proj(lat: number, lng: number) {
   return {
@@ -170,9 +207,9 @@ export function trouverMentionSpeciale(lat: number, lng: number) {
 
 /* ---------- Coordonnées saisies ou partagées ---------- */
 
-// Accepte "45.83, 1.26", "45,83 1,26", "45.83;1.26"…
+// Accepte "45.83, 1.26", "45,83 1,26", "45.83;1.26", "45.83/1.26"…
 export function lireCoordonnees(texte: string) {
-  const m = texte.trim().match(/^(-?\d{1,2}([.,]\d+)?)[\s;,]+(-?\d{1,3}([.,]\d+)?)$/)
+  const m = texte.trim().match(/^(-?\d{1,2}([.,]\d+)?)[\s;,/|]+(-?\d{1,3}([.,]\d+)?)$/)
   if (!m) return null
   const lat = parseFloat(m[1].replace(",", "."))
   const lng = parseFloat(m[3].replace(",", "."))
@@ -180,14 +217,16 @@ export function lireCoordonnees(texte: string) {
   return { lat, lng }
 }
 
-// Valeur du paramètre d'URL ?pos= (format canonique du lien de verdict)
+// Valeur du paramètre d'URL ?pos= (format canonique du lien de verdict).
+// Deux décimales, soit environ 1 km : la commune suffit à rendre le verdict,
+// l'adresse du domicile n'a rien à faire dans une conversation de groupe.
 export function positionEnParam(lat: number, lng: number) {
-  return `${lat.toFixed(4)},${lng.toFixed(4)}`
+  return `${lat.toFixed(2)},${lng.toFixed(2)}`
 }
 
 /* ---------- Verdict ---------- */
 
-export type StatutVerdict = "dans-le-vide" | "hors-du-vide" | "hors-france"
+export type StatutVerdict = "dans-le-vide" | "hors-du-vide" | "vide-insulaire" | "hors-france"
 
 export type Verdict = {
   lat: number
@@ -201,12 +240,13 @@ export type Verdict = {
 }
 
 export function rendreVerdict(lat: number, lng: number, origine: string): Verdict {
-  const enFrance = dansPolygone(lat, lng, FRANCE)
-  const statut: StatutVerdict = !enFrance
-    ? "hors-france"
-    : dansPolygone(lat, lng, DIAGONALE)
-      ? "dans-le-vide"
-      : "hors-du-vide"
+  const statut: StatutVerdict = dansPolygone(lat, lng, CORSE)
+    ? "vide-insulaire"
+    : !dansPolygone(lat, lng, FRANCE)
+      ? "hors-france"
+      : dansPolygone(lat, lng, DIAGONALE)
+        ? "dans-le-vide"
+        : "hors-du-vide"
   return {
     lat,
     lng,
@@ -226,11 +266,12 @@ export function lienDuVerdict(v: Verdict) {
   return url.toString()
 }
 
-// Numéro de dossier absurde mais déterministe pour une même position
+// Numéro de dossier absurde mais déterministe pour une même position : le
+// millésime vient de la position, pas de l'horloge, sinon la référence d'un
+// lien partagé changerait au 1er janvier. Le service instruit depuis 1947.
 function numeroDossier(lat: number, lng: number) {
   const h = Math.abs(Math.round(lat * 7919 + lng * 104729)) % 100000
-  const annee = new Date().getFullYear()
-  return `${annee}-VIDE-${String(h).padStart(5, "0")}`
+  return `${1947 + (h % 79)}-VIDE-${String(h).padStart(5, "0")}`
 }
 
 /* ---------- Formats ---------- */

@@ -44,7 +44,10 @@
  * teintés vers le bleu, jamais chauds.
  */
 :root {
-    --background: oklch(1 0 0);
+    color-scheme: light;
+    /* Papier administratif : blanc très légèrement bleuté (façon #F5F5FE du
+       DSFR), pour que la fiche blanche du dossier se détache du bureau. */
+    --background: oklch(0.985 0.005 274);
     --foreground: oklch(0.22 0.015 264);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.22 0.015 264);
@@ -60,21 +63,26 @@
     --accent-foreground: oklch(0.31 0.19 264.6);
     --destructive: oklch(0.55 0.22 27);
     --success: oklch(0.5 0.115 152);
-    --border: oklch(0.9 0.008 264);
-    --input: oklch(0.79 0.012 264);
+    --border: oklch(0.855 0.01 264);
+    /* Bordure de champ : contour d'un contrôle, donc ≥ 3:1 (WCAG 1.4.11) */
+    --input: oklch(0.62 0.02 264);
     --ring: oklch(0.47 0.17 262);
     --radius: 0rem;
 }
 
 .dark {
+    color-scheme: dark;
     --background: oklch(0.19 0.02 268);
     --foreground: oklch(0.95 0.005 264);
     --card: oklch(0.23 0.022 268);
     --card-foreground: oklch(0.95 0.005 264);
     --popover: oklch(0.23 0.022 268);
     --popover-foreground: oklch(0.95 0.005 264);
-    --primary: oklch(0.72 0.12 264);
-    --primary-foreground: oklch(0.17 0.02 268);
+    /* Le bleu République ne peut pas rester à #000091 sur fond sombre (il
+       disparaît) : on remonte la clarté juste ce qu'il faut, mais on garde la
+       saturation, sinon il vire au bleu pastel et l'identité s'en va. */
+    --primary: oklch(0.7 0.175 264.6);
+    --primary-foreground: oklch(0.14 0.02 268);
     --secondary: oklch(0.28 0.03 268);
     --secondary-foreground: oklch(0.85 0.06 264);
     --muted: oklch(0.26 0.025 268);
@@ -83,9 +91,9 @@
     --accent-foreground: oklch(0.9 0.04 264);
     --destructive: oklch(0.66 0.19 25);
     --success: oklch(0.68 0.12 152);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 22%);
-    --ring: oklch(0.62 0.12 264);
+    --border: oklch(1 0 0 / 20%);
+    --input: oklch(1 0 0 / 42%);
+    --ring: oklch(0.68 0.14 264);
 }
 
 @layer base {
@@ -114,7 +122,7 @@
 /* ---- Tampon officiel ---- */
 @keyframes stamp-slam {
   0% {
-    transform: rotate(-8deg) scale(2.1);
+    transform: rotate(-8deg) scale(1.62);
     opacity: 0;
   }
   70% {
@@ -127,8 +135,14 @@
   }
 }
 
+/*
+ * L'agrandissement part du haut : le tampon descend sur le document au lieu
+ * de gonfler dans toutes les directions. Combiné au `overflow-x: clip` du
+ * conteneur, la frappe ne peut plus élargir la page sur mobile.
+ */
 .stamp {
   transform: rotate(-2.5deg);
+  transform-origin: center top;
   animation: stamp-slam 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -144,10 +158,15 @@
   }
 }
 
+/*
+ * Une seule pulsation, et seulement une fois le tampon retombé : la carte est
+ * la pièce jointe, pas le verdict. Elle ne doit pas tirer l'œil pendant le
+ * seul moment de la page qui compte.
+ */
 .marker-halo {
   transform-box: fill-box;
   transform-origin: center;
-  animation: marker-ping 1.1s cubic-bezier(0, 0, 0.2, 1) 3;
+  animation: marker-ping 1s cubic-bezier(0, 0, 0.2, 1) 0.42s 1 both;
 }
 
 /* ---- Entrée du relevé de situation ---- */
@@ -166,6 +185,12 @@
   animation: rise-in 0.4s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Cadre du verdict : la frappe ne doit jamais élargir la page */
+@utility cadre-verdict {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stamp,
   .marker-halo,
@@ -174,5 +199,10 @@
   }
   .marker-halo {
     opacity: 0;
+  }
+  /* Le spinner tourne quand même : sans lui, plus rien n'indique l'attente.
+     On le ralentit pour qu'il informe sans agiter. */
+  [data-slot="spinner"] {
+    animation-duration: 2.4s;
   }
 }

@@ -58,6 +58,11 @@ function disableTransitionsTemporarily() {
   }
 }
 
+/*
+ * Le raccourci « d » ne doit se déclencher que si le visiteur ne pilote rien
+ * d'autre : sinon un `d` tapé pendant une tabulation entre les boutons, ou
+ * pendant le pilotage de la carte au clavier, retourne tout le site.
+ */
 function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) {
     return false
@@ -68,7 +73,7 @@ function isEditableTarget(target: EventTarget | null) {
   }
 
   const editableParent = target.closest(
-    "input, textarea, select, [contenteditable='true']"
+    "input, textarea, select, [contenteditable='true'], button, a[href], [role='application'], [tabindex]:not([tabindex='-1'])"
   )
   if (editableParent) {
     return true

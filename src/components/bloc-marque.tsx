@@ -17,8 +17,10 @@ export function BlocMarque({ taille = "header", devise = false }: BlocMarqueProp
           compact ? "h-3 w-[22px]" : "h-3.5 w-[26px]"
         )}
       >
+        {/* Le blanc du drapeau est du blanc, pas la couleur du fond : en thème
+            sombre le tricolore virait au bleu / anthracite / rouge. */}
         <div className="flex-1 bg-primary" />
-        <div className="flex-1 bg-background" />
+        <div className="flex-1 bg-white" />
         <div className="flex-1 bg-destructive" />
       </div>
       <p
