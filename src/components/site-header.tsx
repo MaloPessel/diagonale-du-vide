@@ -15,7 +15,9 @@ export function SiteHeader() {
         <BlocMarque devise />
         <div className="hidden h-12 w-px bg-border sm:block" aria-hidden="true" />
         <div className="min-w-0 basis-full sm:basis-auto">
-          <p className="text-[17px] font-bold">diagonale-du-vide.fr</p>
+          {/* L'adresse réelle du site : afficher un domaine qui n'est pas enregistré
+              enverrait les curieux (et les aperçus de partage) dans le vide, le vrai. */}
+          <p className="text-[17px] font-bold">{window.location.hostname}</p>
           <p className="text-[12.5px] text-muted-foreground">
             Le service (pas du tout) officiel de diagnostic de vacuité territoriale
           </p>

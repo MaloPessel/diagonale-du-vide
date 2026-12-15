@@ -193,7 +193,7 @@ export function CommuneSearch({ onResultat, onStatut }: CommuneSearchProps) {
           {/* La consigne vit dans la liste : posée sous le champ, la liste la
               recouvrait exactement au moment où il fallait la lire. */}
           <p className="border-b px-3 py-2 text-xs text-muted-foreground">
-            Plusieurs communes portent ce nom. Désignez la vôtre&nbsp;:
+            Plusieurs communes correspondent. Désignez la vôtre&nbsp;:
           </p>
         <ul
           id="communes-listbox"
